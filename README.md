@@ -2,6 +2,12 @@
 
 Bridges Hermes Kanban to multi-agent dispatch via cost-aware routing, gateway multiplexing, and swarm profile-driven agent selection.
 
+## Issue Triage GitHub Action
+
+This repo also ships an **Issue Triage GitHub Action** (`.github/workflows/issue-triage.yml`). It automatically labels newly opened, reopened, or re-labeled issues with either `ready to implement` or `needs discussion`, using a simple read-only heuristic on the issue title/body. The required labels are defined in `.github/labels.yml` and are auto-created on first run.
+
+See [docs/issue-triage-action.md](docs/issue-triage-action.md) for full usage and configuration instructions for other repos.
+
 ## Architecture
 
 - `kanban_bridge/lifecycle.py` – Kanban state machine (`TaskState`) and `TaskLifecycle` that spawns agents when a task enters **Running**, handles retries, and sends gateway status updates.

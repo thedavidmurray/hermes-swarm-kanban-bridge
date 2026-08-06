@@ -1,0 +1,66 @@
+name: Issue Triage
+
+on:
+  issues:
+    types: [opened, reopened, labeled]
+
+permissions:
+  issues: write
+  contents: read
+
+jobs:
+  ensure-labels:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ensure required labels exist
+        uses: actions/github-script@v6
+        with:
+          script: |
+            const labels = [
+              {name: 'ready to implement', color: '0E8A16', description: 'Issue is ready for implementation'},
+              {name: 'needs discussion', color: 'D93F0B', description: 'Issue needs further discussion'}
+            ];
+            for (const lbl of labels) {
+              try {
+                await github.rest.issues.getLabel({owner: context.repo.owner, repo: context.repo.repo, name: lbl.name});
+              } catch (e) {
+                // label does not exist, create it
+                await github.rest.issues.createLabel({owner: context.repo.owner, repo: context.repo.repo, name: lbl.name, color: lbl.color, description: lbl.description});
+              }
+            }
+  triage:
+    needs: ensure-labels
+    runs-on: ubuntu-latest
+    steps:
+      - name: Triage issue and apply label
+        uses: actions/github-script@v6
+        with:
+          script: |
+            const issue = context.payload.issue;
+            const TARGET = ['ready to implement', 'needs discussion'];
+            // Idempotency guard: if the issue is already triaged, skip.
+            // This also prevents the 'labeled' event (fired when we add a
+            // label below) from re-triggering an endless triage loop.
+            const existing = (issue.labels || []).map(l => l.name);
+            if (existing.some(n => TARGET.includes(n))) {
+              console.log(`Issue #${issue.number} already triaged as: ${existing.filter(n => TARGET.includes(n)).join(', ')} — skipping.`);
+              return;
+            }
+            const title = issue.title.toLowerCase();
+            const body = (issue.body || '').toLowerCase();
+            let label = '';
+            // Simple heuristic: if title or body contains 'bug' or 'question' -> needs discussion
+            if (title.includes('bug') || body.includes('bug') || title.includes('question') || body.includes('question')) {
+              label = 'needs discussion';
+            } else {
+              label = 'ready to implement';
+            }
+            if (label) {
+              await github.rest.issues.addLabels({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issue.number,
+                labels: [label]
+              });
+              console.log(`Issue #${issue.number} triaged as: ${label}`);
+            }

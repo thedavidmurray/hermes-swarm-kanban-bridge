@@ -1,0 +1,11 @@
+# Auto‑generated label configuration for this repository
+# Added to satisfy task t_9dda4667 – Predefine ready‑to‑implement and needs‑discussion labels
+# Colors follow the Hubble triage palette.
+
+ready to implement:
+  color: "0E8A16"
+  description: "Issue is fully specified and ready for implementation."
+
+needs discussion:
+  color: "D93F0B"
+  description: "Issue requires further discussion before work can begin."
